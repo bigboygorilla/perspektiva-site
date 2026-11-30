@@ -28,15 +28,15 @@ const MODELS = {
 /* диваны, у которых в 3D есть анимация раскладки «Raskladka» (в списке — первыми, с жёлтым контуром) */
 const UNFOLD = ["uyut-p3", "prem-pr", "uyut-pr-der", "uyut-pr-m", "polina2-pr", "uyut-p-m",
   "uyut-ott", "uyut-ugl-m", "uyut-g-der", "prem-ott", "prem-g", "polina2-ugl-der", "polina2-ugl-m", "komfort-loft", "prem-ugl", "uyut-ugl",
-  "akk-fav-der", "akk-fav-m", "akk-kaplya", "akk-bb", "akk-fav"];
+  "akk-fav-der", "akk-fav-m", "akk-kaplya", "akk-bb", "akk-fav", "lilia-der", "sofia-mb", "sofia-pr"];
 /* полностью готовые (раскладка принята) — в списке самые первые, с зелёным контуром */
 const DONE = ["uyut-p3", "komfort-loft", "uyut-ugl", "uyut-ott", "uyut-ugl-m", "uyut-p-m", "uyut-g-der", "prem-ott", "prem-ugl", "prem-g", "polina2-ugl-der", "polina2-ugl-m"];
 /* исправлены по последним замечаниям — в списке самые первые (в этом порядке), после них отступ */
-const TOP = ["akk-fav-der", "akk-fav-m", "akk-kaplya", "akk-bb", "akk-fav", "polina2-ugl-der", "polina2-ugl-m", "komfort-loft", "prem-ott", "prem-ugl", "prem-g", "uyut-ott", "uyut-ugl-m", "uyut-ugl", "uyut-g-der"];
+const TOP = ["akk-fav-der", "akk-fav-m", "akk-kaplya", "akk-bb", "akk-fav", "polina2-pr", "lilia-der", "sofia-mb", "sofia-pr", "polina2-ugl-der", "polina2-ugl-m", "komfort-loft", "prem-ott", "prem-ugl", "prem-g", "uyut-ott", "uyut-ugl-m", "uyut-ugl", "uyut-g-der"];
 /* все диваны включены (false — снова доступны только DONE) */
 const ALL_ON = true;
-/* отложены на конец (еврокнижки Софии и Лилия) — в списке в самом низу, с красной рамкой */
-const LATER = ["sofia-mb", "sofia-pr", "lilia-der"];
+/* отложены на конец — в списке в самом низу, с красной рамкой */
+const LATER = [];
 const FABRICS = [
   {id:null, name:"По умолчанию"},
   {id:"#3F4348", name:"Графит"},
