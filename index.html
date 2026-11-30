@@ -172,6 +172,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .under .btn{flex:none}
 #studio .wrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 #modelList{gap:6px}
+#modelList .list-gap{grid-column:1/-1;height:12px}
 #modelList .model-btn{gap:8px;padding:5px 8px 5px 5px;font-size:13px;line-height:1.2}
 #modelList .model-btn img{width:50px;height:34px}
 #modelList .model-btn small{font-size:10.5px;margin-top:2px;line-height:1.25}
@@ -811,7 +812,7 @@ footer .copy{grid-column:1/-1;color:var(--muted);font-size:13px;border-top:1px s
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go));
 })();
 </script>
-<script src="js/data.js?v=19"></script>
+<script src="js/data.js?v=25"></script>
 <script>
 
 const $ = s => document.querySelector(s);
@@ -891,7 +892,7 @@ document.addEventListener("click", e=>{ const a=e.target.closest('a[href="#table
   e.preventDefault(); setTab(a.hash.slice(1)); $("#catalog").scrollIntoView(); });
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; filter=b.dataset.t; renderChips(); renderGrid();});
 $("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-model]"); if(!b) return;
-  if(!DONE.includes(b.dataset.model)) return;   // неготовые диваны пока недоступны
+  if(!ALL_ON && !DONE.includes(b.dataset.model)) return;   // неготовые диваны пока недоступны
   sofaStudio.select(b.dataset.model); $("#studio").scrollIntoView();});
 /* ---------- фон сайта: три кружка под палитрами; повторный клик убирает фон ---------- */
 function setBg(b){
@@ -1046,7 +1047,8 @@ function makeStudio(root, {models, kind, btn, custom}){
       if(my!==job) return;
       top.pbrMetallicRoughness.baseColorTexture.setTexture(tex);
     } else if(kind==="sofa" || kind==="chair"){
-      const pbr = mats[0]?.pbrMetallicRoughness; if(!pbr) return;
+      /* ткань — первый материал с текстурой (у аккордеонов первым может оказаться тёмный «Nutro» рамы) */
+      const pbr = (mats.find(m=>m.pbrMetallicRoughness?.baseColorTexture?.texture) || mats[0])?.pbrMetallicRoughness; if(!pbr) return;
       /* модели без текстуры (из нейросети, почищены в Blender): ткань — просто цвет материала */
       if(!pbr.baseColorTexture?.texture){ if(!origColor) origColor = [...pbr.baseColorFactor];
         pbr.setBaseColorFactor(fabric || origColor); return; }
@@ -1064,8 +1066,8 @@ function makeStudio(root, {models, kind, btn, custom}){
 /* диваны */
 const sofaStudio = makeStudio($("#studio"), {kind:"sofa",
   /* в списке: сначала готовые (DONE, зелёный контур), потом с раскладкой (UNFOLD), внутри групп — по алфавиту */
-  models: Object.fromEntries(Object.entries(MODELS).sort(([ia,a],[ib,b])=>(DONE.includes(ib)-DONE.includes(ia)) || (UNFOLD.includes(ib)-UNFOLD.includes(ia)) || (LATER.includes(ia)-LATER.includes(ib)) || (a.name+" "+a.sub).localeCompare(b.name+" "+b.sub,"ru")).map(([id,m])=>[id,{...m, glb:id}])),
-  btn: (id,m)=>`<button class="model-btn${m.draft?" draft":""}${UNFOLD.includes(id)?" unfold":""}${DONE.includes(id)?" done":""}${LATER.includes(id)?" later":""}${DONE.includes(id)?"":" off"}" id="m-${id}" data-id="${id}" aria-pressed="false"${DONE.includes(id)?"":" disabled"}><img src="${m.img}" alt=""><span>${m.name}<small>${m.size} · ${m.sub}</small></span></button>`});
+  models: Object.fromEntries(Object.entries(MODELS).sort(([ia,a],[ib,b])=>(TOP.includes(ib)-TOP.includes(ia)) || (TOP.indexOf(ia)-TOP.indexOf(ib)) || (DONE.includes(ib)-DONE.includes(ia)) || (UNFOLD.includes(ib)-UNFOLD.includes(ia)) || (LATER.includes(ia)-LATER.includes(ib)) || (a.name+" "+a.sub).localeCompare(b.name+" "+b.sub,"ru")).map(([id,m])=>[id,{...m, glb:id}])),
+  btn: (id,m)=>`<button class="model-btn${m.draft?" draft":""}${UNFOLD.includes(id)?" unfold":""}${DONE.includes(id)?" done":""}${LATER.includes(id)?" later":""}${(ALL_ON||DONE.includes(id))?"":" off"}" id="m-${id}" data-id="${id}" aria-pressed="false"${(ALL_ON||DONE.includes(id))?"":" disabled"}><img src="${m.img}" alt=""><span>${m.name}<small>${m.size} · ${m.sub}</small></span></button>${id===TOP[TOP.length-1]?`<div class="list-gap"></div>`:""}`});
 sofaStudio.select("uyut-p3");
 
 /* столы: id вида "t-vega", модель models/t-vega.glb */
