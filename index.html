@@ -817,7 +817,7 @@ footer .copy{grid-column:1/-1;color:var(--muted);font-size:13px;border-top:1px s
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go));
 })();
 </script>
-<script src="js/data.js?v=36"></script>
+<script src="js/data.js?v=37"></script>
 <script>
 
 const $ = s => document.querySelector(s);
@@ -1048,6 +1048,7 @@ function makeStudio(root, {models, kind, btn, custom}){
     useClip("Raskladka"); sv.currentTime = uTime;
     const dur = sv.duration || 1.5; unfolded = !unfolded; label();
     if(bb && !unfolded) bb.hidden = true;
+    if(bb && unfolded && hasBox) setTimeout(()=>{ if(unfolded && hasBox) bb.hidden = false; }, 1800);   // страховка, если анимация притормозила
     tween(uTime, unfolded ? dur - 0.01 : 0, dur, v => { sv.currentTime = uTime = v; }, () => { if(bb && unfolded && hasBox) bb.hidden = false; });
   }
   function box(after){                                 // открыть / закрыть хранилище (только в разложенном виде)
