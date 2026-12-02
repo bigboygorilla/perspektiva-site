@@ -1055,7 +1055,7 @@ function makeStudio(root, {models, kind, btn, custom}){
     useClip("Yashik"); sv.currentTime = bTime; if(bb) bb.hidden = false;
     const dur = sv.duration || 1.5; boxOpen = !boxOpen; label();
     tween(bTime, boxOpen ? dur - 0.01 : 0, dur, v => { sv.currentTime = bTime = v; },
-      () => { if(!boxOpen){ useClip("Raskladka"); sv.currentTime = uTime; if(after) after(); } });
+      () => { if(!boxOpen && after) after(); });     // закрыли — остаёмся на начале Yashik (это разложенный диван); на Raskladka переключит fold()
   }
   const ready = () => sv.loaded && (sv.availableAnimations||[]).includes("Raskladka");   // до загрузки модели кнопки не работают
   ub.addEventListener("click", ()=>{ if(!ready()) return; if(boxOpen) box(fold); else fold(); });     // сначала закрыть хранилище
