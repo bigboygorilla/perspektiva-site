@@ -143,6 +143,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .viewer .unfold-btn[hidden]{display:none}
 .viewer .box-btn{position:absolute;left:16px;top:68px;gap:8px}
 .viewer .box-btn[hidden]{display:none}
+.viewer .shkaf-btn{position:absolute;left:16px;top:68px;gap:8px}
+.viewer .shkaf-btn[hidden]{display:none}
 .viewer .dims{position:absolute;right:16px;bottom:16px;font:500 13px var(--f-mono);color:var(--on-deep-muted);text-align:right}
 .viewer .dims b{display:block;color:var(--on-deep);font-size:18px;font-weight:500}
 .panel{display:flex;flex-direction:column;gap:28px}
@@ -562,6 +564,9 @@ footer .copy{grid-column:1/-1;color:var(--muted);font-size:13px;border-top:1px s
         <button class="btn box-btn" type="button" aria-pressed="false" hidden>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3V9Zm2 2v7h14v-7H5Zm-1-7h16l1 3H3l1-3Zm6 9h4v2h-4v-2Z" fill="currentColor"/></svg>
           <span>Хранилище</span></button>
+        <button class="btn shkaf-btn" type="button" aria-pressed="false" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4V4Zm2 2v5h12V6H6Zm0 7v5h12v-5H6Zm4-5h4v1.5h-4V8Zm0 7h4v1.5h-4V15Z" fill="currentColor"/></svg>
+          <span>Шкафчик</span></button>
         <p class="color-note">Цвет и рисунок в 3D могут немного отличаться от реальных</p>
         <div class="dims"><span class="d-name">Уют П-образный</span><b class="d-size">320 × 142 см</b><span class="d-sleep">спальное 280 × 150</span></div>
       </div>
@@ -1024,6 +1029,9 @@ function makeStudio(root, {models, kind, btn, custom}){
   /* Хранилище: в модели вторая анимация «Yashik» — диван стоит разложенным, поднимается крышка оттоманки.
      Кнопка появляется, только когда диван разложен. Крутим так же, через currentTime. */
   const bb = q(".box-btn");
+  /* Шкафчик в подлокотнике (Премиум): анимация «Shkaf» — диван собран, передняя часть подлокотника выезжает с ящиком.
+     Кнопка видна, только когда диван собран. */
+  const sb = q(".shkaf-btn"); let shOpen = false, sTime = 0, hasSh = false;
   const useClip = name => { if(sv.animationName !== name){ sv.animationName = name; sv.play({repetitions:1}); sv.pause(); } };
   function tween(from, to, total, set, done){
     cancelAnimationFrame(uAnim); sv.autoRotate = false;
@@ -1033,9 +1041,10 @@ function makeStudio(root, {models, kind, btn, custom}){
     uAnim = requestAnimationFrame(step);
   }
   function initUnfold(){
-    cancelAnimationFrame(uAnim); unfolded = false; uTime = 0; boxOpen = false; bTime = 0;
+    cancelAnimationFrame(uAnim); unfolded = false; uTime = 0; boxOpen = false; bTime = 0; shOpen = false; sTime = 0;
     const an = sv.availableAnimations||[], has = !sv.hidden && an.includes("Raskladka");
     ub.hidden = !has; hasBox = has && an.includes("Yashik"); if(bb) bb.hidden = true;
+    hasSh = has && an.includes("Shkaf"); if(sb) sb.hidden = !hasSh;
     sv.animationCrossfadeDuration = 0;
     /* кресло-качалка: в модели анимация «Kachanie» — качается сама, пока кресло не держат */
     if(!has && !sv.hidden && an.includes("Kachanie")){ sv.animationName = "Kachanie"; sv.play(); return; }
@@ -1043,10 +1052,12 @@ function makeStudio(root, {models, kind, btn, custom}){
     sv.animationName = "Raskladka"; sv.play({repetitions:1}); sv.pause(); sv.currentTime = 0; label();
   }
   const label = () => { ub.querySelector("span").textContent = unfolded ? "Собрать" : "Разложить"; ub.setAttribute("aria-pressed", unfolded);
-    if(bb){ bb.querySelector("span").textContent = boxOpen ? "Закрыть хранилище" : "Хранилище"; bb.setAttribute("aria-pressed", boxOpen); } };
+    if(bb){ bb.querySelector("span").textContent = boxOpen ? "Закрыть хранилище" : "Хранилище"; bb.setAttribute("aria-pressed", boxOpen); }
+    if(sb){ sb.querySelector("span").textContent = shOpen ? "Закрыть шкафчик" : "Шкафчик"; sb.setAttribute("aria-pressed", shOpen); } };
   function fold(){                                     // разложить / собрать
     useClip("Raskladka"); sv.currentTime = uTime;
     const dur = sv.duration || 1.5; unfolded = !unfolded; label();
+    if(sb) sb.hidden = unfolded || !hasSh;
     if(bb && !unfolded) bb.hidden = true;
     if(bb && unfolded && hasBox) setTimeout(()=>{ if(unfolded && hasBox) bb.hidden = false; }, 1800);   // страховка, если анимация притормозила
     tween(uTime, unfolded ? dur - 0.01 : 0, dur, v => { sv.currentTime = uTime = v; }, () => { if(bb && unfolded && hasBox) bb.hidden = false; });
@@ -1058,8 +1069,14 @@ function makeStudio(root, {models, kind, btn, custom}){
       () => { if(!boxOpen && after) after(); });     // закрыли — остаёмся на начале Yashik (это разложенный диван); на Raskladka переключит fold()
   }
   const ready = () => sv.loaded && (sv.availableAnimations||[]).includes("Raskladka");   // до загрузки модели кнопки не работают
-  ub.addEventListener("click", ()=>{ if(!ready()) return; if(boxOpen) box(fold); else fold(); });     // сначала закрыть хранилище
+  ub.addEventListener("click", ()=>{ if(!ready()) return; if(boxOpen) box(fold); else if(shOpen) shkaf(fold); else fold(); });     // сначала закрыть хранилище
   if(bb) bb.addEventListener("click", ()=>{ if(ready() && unfolded && hasBox) box(); });
+  function shkaf(after){                               // открыть / закрыть шкафчик (только в собранном виде)
+    useClip("Shkaf"); sv.currentTime = sTime;
+    const dur = sv.duration || 1.25; shOpen = !shOpen; label();
+    tween(sTime, shOpen ? dur - 0.01 : 0, dur, v => { sv.currentTime = sTime = v; }, () => { if(!shOpen && after) after(); });
+  }
+  if(sb) sb.addEventListener("click", ()=>{ if(ready() && !unfolded && hasSh) shkaf(); });
 
   async function apply(){
     const my = ++job, mats = sv.model?.materials; if(!mats || sv.hidden) return;
