@@ -32,14 +32,14 @@ const UNFOLD = ["uyut-p3", "prem-pr", "uyut-pr-der", "uyut-pr-m", "polina2-pr", 
 /* готовые диваны — зелёный контур; остальные — жёлтый */
 const DONE = ["akk-fav-der", "akk-fav-m", "akk-kaplya", "akk-bb", "akk-fav", "polina2-ugl-der", "polina2-ugl-m", "uyut-p3", "uyut-p-m",
   "komfort-loft", "polina2-pr", "prem-pr",
-  "uyut-ott", "uyut-g-der", "prem-g", "prem-ott"];
+  "uyut-ott", "uyut-g-der", "prem-g", "prem-ott", "sofia-mb", "sofia-pr", "lilia-der"];
 /* утверждённые готовые диваны — в списке самые первые (в этом порядке), после них отступ */
 const TOP = ["akk-fav-der", "akk-fav-m", "akk-kaplya", "akk-bb", "akk-fav", "polina2-ugl-der", "polina2-ugl-m", "uyut-p3", "uyut-p-m",
-  "prem-g", "prem-ott", "uyut-g-der", "uyut-ott", "komfort-loft", "polina2-pr", "prem-pr"];
+  "prem-g", "prem-ott", "uyut-g-der", "uyut-ott", "komfort-loft", "polina2-pr", "prem-pr", "sofia-mb", "sofia-pr", "lilia-der"];
 /* все диваны включены (false — снова доступны только DONE) */
 const ALL_ON = true;
 /* отложены на конец — в списке в самом низу, с красной рамкой */
-const LATER = ["lilia-der", "sofia-mb", "sofia-pr"];
+const LATER = [];
 const FABRICS = [
   {id:null, name:"По умолчанию"},
   {id:"#3F4348", name:"Графит"},
